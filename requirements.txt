@@ -1,0 +1,4 @@
+numpy>=1.24      # array math only; all rendering / simplification algorithms are self-written
+pillow>=10       # write PNG files and draw text glyphs
+matplotlib>=3.7  # metric charts (not the map)
+pyshp>=2.3       # read the government shapefile container once, in prepare_data.py
