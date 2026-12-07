@@ -2,7 +2,7 @@
 
 **Vector Rendering and Path Simplification of Taiwan's Administrative Boundary Map**
 
-M11509120 資管碩一 劉元君 ・ M11509122 資管碩一 許庭珊
+資管碩一 劉元君 ・ 資管碩一 許庭珊
 
 ## 1. 目的與摘要
 
