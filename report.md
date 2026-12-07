@@ -2,8 +2,6 @@
 
 **Vector Rendering and Path Simplification of Taiwan's Administrative Boundary Map**
 
-資管碩一 劉元君 ・ 資管碩一 許庭珊
-
 ## 1. 目的與摘要
 
 數位地圖用向量路徑儲存行政區界線。全臺 368 個鄉鎮市區的官方界線有 1,147,634 個頂點、GeoJSON 26.5 MB，但在一般螢幕上，絕大部分細節小於一個像素。本專案用自己寫的向量繪圖器（non-zero winding 掃描線填色 + 4×4 supersampling 反鋸齒）畫出鄉鎮人口密度分層設色圖，並用自己寫的 Douglas-Peucker（DP）演算法簡化界線，回答兩個問題：
