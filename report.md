@@ -2,7 +2,7 @@
 
 **Vector Rendering and Path Simplification of Taiwan's Administrative Boundary Map**
 
-資管碩一 劉元君 ・ 資管碩一 許庭珊
+> 想先用白話了解本專案在做什麼、為什麼重要、和多媒體系統課程的關聯，請看 [OVERVIEW.md](OVERVIEW.md)；執行方式見 [README.md](README.md)。
 
 ## 1. 目的與摘要
 

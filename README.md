@@ -5,6 +5,7 @@
 
 > 這份 README 給第一次看專案的人：先講**在做什麼**、**怎麼做**、**做了什麼**、**產出什麼**，最後是**怎麼執行**。
 > 完整的方法推導、所有數據表與討論在 [`report.md`](report.md)。
+> 想知道**這件事為什麼重要**、**和多媒體系統課程有什麼關聯**，請看 [`OVERVIEW.md`](OVERVIEW.md)。
 
 ![人口密度分層設色圖（原始資料）](output/maps/choropleth_original.png)
 
@@ -189,6 +190,7 @@ DP 的概念：找出離「首尾連線」最遠的點，距離大於容許誤�
 ```
 taiwan-map-simplification/
 ├── README.md                 ← 本檔：專案總覽
+├── OVERVIEW.md               ← 白話說明：在做什麼、為什麼重要、和多媒體系統課程的關聯
 ├── report.md                 ← 完整報告（方法細節、全部數據、討論、限制）
 ├── requirements.txt
 ├── src/
