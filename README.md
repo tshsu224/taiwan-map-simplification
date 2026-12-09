@@ -3,7 +3,6 @@
 **Vector Rendering and Path Simplification of Taiwan's Administrative Boundary Map**
 多媒體系統期末專案
 
-> 這份 README 給第一次看專案的人：先講**在做什麼**、**怎麼做**、**做了什麼**、**產出什麼**，最後是**怎麼執行**。
 > 完整的方法推導、所有數據表與討論在 [`report.md`](report.md)。
 > 想知道**這件事為什麼重要**、**和多媒體系統課程有什麼關聯**，請看 [`OVERVIEW.md`](OVERVIEW.md)。
 
