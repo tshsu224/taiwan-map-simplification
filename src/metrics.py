@@ -37,6 +37,39 @@ def pixel_error(ref: np.ndarray, img: np.ndarray, map_mask: np.ndarray) -> dict:
     return out
 
 
+def _gauss_blur(img: np.ndarray, sigma: float = 1.5, radius: int = 5) -> np.ndarray:
+    """Separable Gaussian filter (edge-replicated), written as a sum of shifted copies."""
+    x = np.arange(-radius, radius + 1)
+    w = np.exp(-x ** 2 / (2 * sigma ** 2))
+    w /= w.sum()
+    out = img
+    for axis in (0, 1):
+        pad = [(0, 0)] * img.ndim
+        pad[axis] = (radius, radius)
+        p = np.pad(out, pad, mode="edge")
+        n = out.shape[axis]
+        acc = np.zeros_like(out, dtype=np.float64)
+        for k, wk in enumerate(w):
+            acc += wk * np.take(p, np.arange(k, k + n), axis=axis)
+        out = acc
+    return out
+
+
+def ssim(ref: np.ndarray, img: np.ndarray, mask: np.ndarray | None = None) -> float:
+    """Structural similarity (Wang et al. 2004) on luminance, 11x11 Gaussian window (sigma 1.5).
+    ref/img float RGB in [0,1].  Returns the mean SSIM over mask (or the whole image)."""
+    wts = np.array([0.299, 0.587, 0.114])
+    x = ref.astype(np.float64) @ wts
+    y = img.astype(np.float64) @ wts
+    c1, c2 = 0.01 ** 2, 0.03 ** 2
+    mx, my = _gauss_blur(x), _gauss_blur(y)
+    sxx = _gauss_blur(x * x) - mx * mx
+    syy = _gauss_blur(y * y) - my * my
+    sxy = _gauss_blur(x * y) - mx * my
+    s = ((2 * mx * my + c1) * (2 * sxy + c2)) / ((mx * mx + my * my + c1) * (sxx + syy + c2))
+    return float(s[mask].mean() if mask is not None else s.mean())
+
+
 def view_mask(shape, views) -> np.ndarray:
     m = np.zeros(shape, bool)
     for v in views:

@@ -182,6 +182,24 @@ DP 的概念：找出離「首尾連線」最遠的點，距離大於容許誤�
 
 網頁地圖可以預先產生幾個層級（例如 5、20、100 m），依縮放等級切換。
 
+### 4.9 擴充實驗
+
+在基本實驗之外，`src/run_extensions.py` 做了四組延伸實驗（細節與完整數據見 [`report.md`](report.md) 第 5 章）：
+
+| 擴充 | 做了什麼 | 主要結果 |
+|---|---|---|
+| **演算法比較 + 小島保護** | 在相同頂點數下比較 Douglas-Peucker 與 Visvalingam–Whyatt（VW）；簡化後少於 4 點的環補回最重要的點 | 建議區間（5–100 m）DP 較好（20 m 時變動像素 0.28% vs 0.41%）；大幅簡化時 VW 略好但刪掉更多小島。小島保護讓消失的島降為 **0**，20 m 時只多 1.2% 頂點 |
+| **座標量化 + 差分編碼 + 熵編碼** | 自訂二進位格式 TWM1（共用 arc、量化、差分、zigzag + varint），加自寫 Huffman 編碼與解碼器 | 20 m 地圖從 GeoJSON **2.19 MB → 169 KB**（原始 26.5 MB 的 0.64%）；量化步長取容許誤差的 1/4 幾乎不影響畫面 |
+| **漸進式傳輸** | 依重要性分層傳送，新點用「前後已知點中點」做預測編碼 | 只收到 **64 KB（全部的 3%）** 就能顯示 SSIM 0.96 的地圖；262 KB 即達建議的 20 m 品質 |
+| **反鋸齒比較 + SSIM** | 1×1、2×2、4×4、8×8 取樣和 16×16 參考圖比較；自寫 SSIM 指標 | 4×4 是畫質與速度的轉折點（誤差為無反鋸齒的 1/7，時間只多 40%） |
+| **動畫與互動網頁** | 簡化過程 GIF、漸進載入 GIF、拖拉對比滑桿網頁 | 見 `output/extensions/anim/`、`output/extensions/viewer/index.html` |
+
+![DP vs VW 與小島保護](output/extensions/charts/algorithms.png)
+
+![編碼與漸進式傳輸](output/extensions/charts/encoding.png)
+
+![簡化過程動畫](output/extensions/anim/simplification.gif)
+
 ---
 
 ## 5. 專案結構
@@ -197,10 +215,14 @@ taiwan-map-simplification/
 │   ├── geometry.py           TWD97 TM2 投影、GeoJSON 讀取、全域頂點表、環方向整理
 │   ├── renderer.py           自寫向量繪圖器（掃描線 + non-zero winding + supersampling）
 │   ├── simplify.py           Douglas-Peucker；各區獨立簡化；拓樸 arc 共用邊界簡化
+│   ├── importance.py         DP / VW 頂點重要性、依門檻或頂點數挑選、小島保護
+│   ├── encoding.py           量化、差分、zigzag + varint、Huffman、TWM1 二進位格式、漸進式傳輸
 │   ├── mapstyle.py           分層設色、主圖 + 馬祖/金門插圖 + 圖例的版面、字型設定
-│   ├── metrics.py            像素誤差、檔案大小、IoU、空隙與重疊
-│   ├── run_experiments.py    ③ 跑全部實驗並輸出地圖、圖表、表格
-│   └── test_core.py          ② 單元測試（面積、洞、星形 non-zero vs even-odd、共用邊無縫、DP 正確性）
+│   ├── metrics.py            像素誤差、SSIM、檔案大小、IoU、空隙與重疊
+│   ├── run_experiments.py    ③ 跑基本實驗並輸出地圖、圖表、表格
+│   ├── run_extensions.py     ④ 跑擴充實驗（演算法、編碼、漸進式傳輸、反鋸齒、動畫、網頁）
+│   ├── test_core.py          ② 單元測試（面積、洞、星形 non-zero vs even-odd、共用邊無縫、DP 正確性）
+│   └── test_extensions.py    ② 擴充功能測試（重要性 = DP、VW、varint、Huffman、TWM1 與漸進式可還原、SSIM）
 ├── data/
 │   ├── townships.geojson     368 個鄉鎮界線（原始精度，由 prepare_data.py 產生）
 │   ├── population_density.csv 鄉鎮人口、面積、人口密度
@@ -209,7 +231,8 @@ taiwan-map-simplification/
     ├── maps/                 地圖（分層設色、並排比較、放大、空隙比較）
     ├── charts/               數據折線圖
     ├── results/              metrics.csv / metrics.json / tables.md
-    └── geojson/              20 m 簡化後的 GeoJSON（共用邊界版、獨立版）
+    ├── geojson/              20 m 簡化後的 GeoJSON（共用邊界版、獨立版）
+    └── extensions/           擴充實驗：maps/、charts/、anim/（GIF）、viewer/（對比網頁）、results/
 ```
 
 ### 輸出檔對照專案要求
@@ -222,7 +245,8 @@ taiwan-map-simplification/
 | 4. 獨立簡化 vs 共用邊界的空隙與重疊 | `output/charts/gaps_overlaps.png`、`output/maps/gaps_independent_vs_shared.png` |
 | 5. 建議容許誤差與討論 | `report.md`、`output/results/tables.md` |
 | 所有數據 | `output/results/metrics.csv`、`output/results/metrics.json` |
-| 簡化後資料 | `output/geojson/` |
+| 簡化後資料 | `output/geojson/`、`output/extensions/results/townships_dp20_q1m.twm` |
+| 擴充實驗 | `output/extensions/`（圖表、動畫、對比網頁、`results/extensions.json`） |
 
 ---
 
@@ -235,9 +259,12 @@ pip install -r requirements.txt
 
 python src/prepare_data.py        # ① 下載政府開放資料，產生 data/ 底下的檔案（repo 已附，可略過）
 python src/test_core.py           # ② 繪圖器與 DP 的單元測試
-python src/run_experiments.py     # ③ 跑全部實驗（約 15–25 分鐘）
+python src/test_extensions.py     # ② 擴充功能的測試（含真實資料，約 20 秒）
+python src/run_experiments.py     # ③ 跑基本實驗（約 15–25 分鐘）
 python src/run_experiments.py --quick          # 只跑 3 個容許誤差，快速確認程式能跑
 python src/run_experiments.py --outputs-only   # 不重算，用既有 metrics.json 重新產生表格、圖表、地圖
+python src/run_extensions.py      # ④ 跑擴充實驗（約 15 分鐘）
+python src/run_extensions.py --only B,D        # 只跑指定段落：A 演算法、B 編碼、C 反鋸齒、D 動畫與網頁
 ```
 
 - `data/townships.geojson` 與 `data/population_density.csv` 已經在 repo 裡，**clone 下來可以直接跑 ②③**。
@@ -247,6 +274,7 @@ python src/run_experiments.py --outputs-only   # 不重算，用既有 metrics.j
 
 ## 7. 限制與未來工作
 
-- 繪圖器是 Python + numpy，絕對秒數比 C / GPU 慢，但不同容許誤差之間的相對比較仍有效。
-- DP 不保持拓樸：小島會消失、大容許誤差下 arc 之間可能交叉。可以再比較 Visvalingam–Whyatt（以面積為準）或 Saalfeld 拓樸保持演算法。
+- 繪圖器是 Python + numpy，絕對秒數比 C / GPU 慢，但不同設定之間的相對比較仍有效。
+- 小島消失的問題已用小島保護解決；但大容許誤差下不同 arc 之間仍可能交叉，可以再實作 Saalfeld 拓樸保持演算法。
+- 漸進式傳輸比一次傳送多 25–54% 的總量，位置編碼還有改進空間。
 - 東沙、南沙太平島、釣魚臺離主圖太遠沒有畫出（但有計入頂點數與檔案大小）。

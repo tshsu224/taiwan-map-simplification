@@ -4,3 +4,4 @@ data/raw/
 .venv/
 .vscode/
 .idea/
+*.log

@@ -224,7 +224,11 @@ class Topology:
                 parts.append((batch.add(arc), None))
         kept = batch.run(tol)
         sarcs = [kept[a] if b is None else np.concatenate([kept[a], kept[b][1:]]) for a, b in parts]
+        return self.assemble(sarcs, "shared", tol)
 
+    def assemble(self, sarcs, method: str, tol: float) -> SimplifiedMap:
+        """Rebuild every township ring from simplified arcs (sarcs[i] = kept vertex ids of arc i)."""
+        ds = self.ds
         regions, dropped = [], 0
         for ri, reg in enumerate(ds.regions):
             polys = []
@@ -244,4 +248,4 @@ class Topology:
                     polys.append(rings)
             regions.append(polys)
         lines = [(a, c) for a, c in zip(sarcs, self.arc_class) if len(a) >= 2]
-        return SimplifiedMap("shared", tol, regions, lines, dropped)
+        return SimplifiedMap(method, tol, regions, lines, dropped)
