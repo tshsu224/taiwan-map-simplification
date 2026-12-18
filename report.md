@@ -335,7 +335,7 @@
 
 - **SSIM**：自寫 SSIM（11×11 高斯視窗，σ = 1.5，在亮度上計算），作為像素誤差以外的第二個視覺指標。DP 共用邊界法在 1080p 的 SSIM：20 m 0.9985、100 m 0.9946、500 m 0.9616、2000 m 0.8897。趨勢與變動像素一致，支持第 4 章的建議。
 - **動畫**：
-  - `output/extensions/anim/simplification.gif`：容許誤差從 1 m 漸增到 3000 m 再回來，標示頂點數。
+  - `output/extensions/anim/simplification.gif`：從原始地圖開始，容許誤差 100 m 漸增到 5000 m 再回來（一輪 8 秒），標示頂點數。
   - `output/extensions/anim/progressive.gif`：模擬漸進式載入，標示已接收的資料量。
 - **對比滑桿網頁**：`output/extensions/viewer/index.html` 可以選範圍（全臺／澎湖）、演算法（DP／VW）與容許誤差，左右拖曳分隔線比較原圖與簡化圖。所有圖片都由自寫繪圖器產生；用瀏覽器直接開啟即可，不需要網路。
 
