@@ -328,14 +328,19 @@ def section_c(c: Ctx, res: dict):
 def section_d(c: Ctx, res: dict):
     log("D: animations and viewer")
     anim = OUT / "anim"
+    # 全臺 1080p 一個像素約 400 m，100 m 以下畫面幾乎不變；共用邊界法保留交會點，
+    # 3000–5000 m 以上頂點數不再下降（約 2,000 點）。因此從原圖直接跳到 100 m，
+    # 再以較大間距到 5000 m，讓每一格的變化都看得出來。一輪 8 秒。
     frames = []
-    for t in np.unique(np.round(np.geomspace(1, 3000, 26))):
+    for t in (0, 100, 200, 300, 500, 750, 1000, 1500, 2000, 3000, 5000):
         sm = c.dp.select(float(t))
+        label = "原始（未簡化）" if t == 0 else f"容許誤差 {t:,} m"
         img, _ = render_map(c.ds, sm, c.colors, H=640, title="Douglas-Peucker 簡化",
-                            footnote=f"容許誤差 {t:,.0f} m・{sm.n_vertices:,} 個頂點")
+                            footnote=f"{label}・{sm.n_vertices:,} 個頂點")
         frames.append(img.convert("P", palette=Image.ADAPTIVE, colors=128))
+    n = len(frames)
     frames[0].save(anim / "simplification.gif", save_all=True, append_images=frames[1:] + frames[::-1][1:-1],
-                   duration=[900] + [220] * (len(frames) - 2) + [1400] + [120] * (len(frames) - 2), loop=0)
+                   duration=[1200] + [450] * (n - 2) + [1400] + [150] * (n - 2), loop=0)
 
     st = res.get("B", {}).get("progressive", {}).get("stages")
     thresholds = [2000, 1000, 500, 200, 100, 50, 20, 10, 5, 2, 1, 0]
